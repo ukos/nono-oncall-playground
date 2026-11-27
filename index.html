@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ONCALL — Keep the Lights On</title>
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <style>
   :root{
     --bg:#0d1117; --bg2:#11161f; --card:#161c28; --card2:#1b2334;
@@ -29,13 +30,8 @@
   .btn.sel{border-color:var(--amber);background:#2a2113}
   .btn.choice{white-space:normal;line-height:1.6}
   /* title */
-  .titlebox{padding:64px 0 8px;text-align:center}
-  .lamp{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--amber);
-    box-shadow:0 0 18px 4px rgba(245,166,35,.55);vertical-align:baseline;margin:0 .02em;
-    animation:pulse 2.6s ease-in-out infinite}
-  @keyframes pulse{0%,100%{box-shadow:0 0 14px 3px rgba(245,166,35,.45)}50%{box-shadow:0 0 22px 6px rgba(245,166,35,.7)}}
-  .gametitle{font-size:52px;font-weight:800;letter-spacing:.08em;margin:0;line-height:1.1}
-  .gamesub{color:var(--amber);font-size:16px;letter-spacing:.22em;margin:10px 0 0;font-weight:600}
+  .titlebox{padding:40px 0 8px;text-align:center}
+  .logoimg{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:20px}
   .tagline{color:var(--muted);font-size:14px;margin:22px 8px 34px;line-height:1.8}
   .ver{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;font-family:var(--mono)}
   /* status header */
@@ -96,8 +92,7 @@
   <!-- TITLE -->
   <section id="scr-title" class="screen on">
     <div class="titlebox">
-      <h1 class="gametitle">ONC<span class="lamp"></span>ALL</h1>
-      <p class="gamesub">KEEP THE LIGHTS ON</p>
+      <img class="logoimg" src="assets/logo.jpg" alt="ONCALL — Keep the Lights On">
       <p class="tagline">ICTインフラチームの当番として、問い合わせと障害を捌く仕事のゲーム。<br>解くだけでなく、仕組みに残すことが評価される。</p>
     </div>
     <button class="btn primary" id="btn-start">シフトを始める</button>
@@ -110,7 +105,7 @@
         <b>4. 仕組みに残す</b> — 捌いた案件を FAQ・手順・自動化に反映すると、以後のシフトで同型案件が自動で片づくようになる。
       </div>
     </div>
-    <p class="ver">ONCALL ver. 0.1 (prototype)</p>
+    <p class="ver">ONCALL ver. 0.2</p>
   </section>
 
   <!-- SHIFT SELECT -->
