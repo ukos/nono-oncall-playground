@@ -105,7 +105,7 @@
         <b>4. 仕組みに残す</b> — 捌いた案件を FAQ・手順・自動化に反映すると、以後のシフトで同型案件が自動で片づくようになる。
       </div>
     </div>
-    <p class="ver">ONCALL ver. 0.2</p>
+    <p class="ver">ONCALL ver. 0.3</p>
   </section>
 
   <!-- SHIFT SELECT -->
@@ -506,6 +506,319 @@
             "name": "権限グループ変更時の影響部署の事前確認"
           }
         }
+      ],
+      "meta": "案件 6 件（深掘り障害を含む）"
+    },
+    {
+      "id": "shift2",
+      "no": 2,
+      "title": "夜勤デビュー",
+      "meta": "案件 6 件（深掘り障害＋標準化の自動処理を含む）",
+      "intro": "初めての夜勤。夜の当番は人数が少ない分、判断の比重が大きい。\nそして今夜は、前のシフトで仕組みに残したものが初めて効いてくる。キューをよく見てほしい。",
+      "diveAfter": 3,
+      "cases": [
+        {
+          "id": "A-201",
+          "kind": "auto",
+          "tag": "D 相談",
+          "title": "機種変更でMFAアプリを失った（別の利用者）",
+          "from": "総務部・利用者",
+          "stdName": "機種変更時のMFA再登録",
+          "note": "あなたが登録したFAQ「機種変更時のMFA再登録」を見て、利用者が自分で再登録を完了した。当番の手はかかっていない。"
+        },
+        {
+          "id": "A-202",
+          "kind": "auto",
+          "tag": "D 問い合わせ",
+          "title": "会議室のディスプレイが映らない（別の会議室）",
+          "from": "営業部・利用者",
+          "stdName": "会議室ディスプレイの一次切り分け",
+          "note": "現場に残した手順メモで、利用者がその場で入力切替を確認して解決した。問い合わせは「直りました」の一報だけ。"
+        },
+        {
+          "id": "A-203",
+          "kind": "auto",
+          "tag": "D セキュリティ事象",
+          "title": "不審なメールの報告（別の利用者）",
+          "from": "製造部・利用者",
+          "stdName": "不審メールを受けたら（開かない・消さない・報告）",
+          "note": "FAQのとおり、開かず・消さずに保全と報告が行われ、定型フローで処理が完了した。初動が型どおりだと、夜でも速い。"
+        },
+        {
+          "id": "A-204",
+          "kind": "auto",
+          "tag": "B 更改",
+          "autoBadge": "未然に防止",
+          "title": "今夜の権限グループ変更作業",
+          "from": "変更作業チーム",
+          "stdName": "権限グループ変更時の影響部署の事前確認",
+          "note": "手順「権限グループ変更時の影響部署の事前確認」が効いて、確認漏れが作業前に見つかった。前のシフトの障害は、今夜は事故にならなかった。"
+        },
+        {
+          "id": "T-204",
+          "kind": "route",
+          "tag": "D 問い合わせ",
+          "title": "プリンターのトナー交換をしてほしい",
+          "from": "総務部・夜勤の利用者",
+          "body": "「夜勤中にトナーが切れました。交換をお願いできますか。」",
+          "steps": [
+            {
+              "q": "この案件の振り分けは？",
+              "choices": [
+                {
+                  "t": "自分で対応する（在庫棚へ取りに行く）",
+                  "s": 1,
+                  "fb": "気持ちは分かるが、トナー交換は定型処理。夜の当番が持ち場を離れると、その間のアラートを見る人がいなくなる。"
+                },
+                {
+                  "t": "深掘りシナリオとして扱う",
+                  "s": 0,
+                  "fb": "障害ではない。深掘りは影響範囲が広く、原因が不明な案件のもの。"
+                },
+                {
+                  "t": "バックオフィスへ回す（定型処理）",
+                  "s": 2,
+                  "fb": "正解。夜間分は翌朝イチの処理になることが、自動返信で利用者に伝わっている。定型は回し、当番は監視と判断に残る。"
+                }
+              ]
+            }
+          ],
+          "doneText": "バックオフィス宛てに回し、翌朝イチで交換される手配になった。"
+        },
+        {
+          "id": "T-201",
+          "kind": "handle",
+          "tag": "E アラート",
+          "title": "監視アラート: ファイルサーバーのCPU使用率が高い",
+          "from": "監視システム（自動通知）",
+          "body": "深夜1時。ファイルサーバーのCPU使用率が90%を超えたと、監視アラートが上がった。",
+          "steps": [
+            {
+              "q": "アラートを受けたら、最初にすることは？",
+              "choices": [
+                {
+                  "t": "すぐサーバーを再起動する",
+                  "s": 0,
+                  "fb": "原因不明のままの再起動は、証跡を消し、動いていた処理を壊す。まず中身の確認。"
+                },
+                {
+                  "t": "何が負荷をかけているか確認する（定時バッチの時間帯か）",
+                  "s": 2,
+                  "fb": "正しい。アラートは「異常」ではなく「通知」。負荷の内訳と、定時処理の時間帯かどうかを確認するのが初動。"
+                },
+                {
+                  "t": "アラート通知を止める（抑制する）",
+                  "s": 1,
+                  "fb": "抑制自体は運用の手段だが、原因確認より前にやると「見なかったこと」になる。順番が逆。"
+                }
+              ]
+            },
+            {
+              "text": "確認すると、月末の集計バッチが動いている時間帯だった。CPUの内訳もバッチが大半で、応答遅延の報告もない。",
+              "q": "判断は？",
+              "choices": [
+                {
+                  "t": "バッチを止めて負荷を下げる",
+                  "s": 0,
+                  "fb": "月末集計が止まると、翌朝の業務が止まる。症状（高負荷）だけ見て原因（正常な処理）を止めない。"
+                },
+                {
+                  "t": "閾値を恒常的に引き上げる",
+                  "s": 1,
+                  "fb": "一度の事例で基準を緩めない。繰り返すようなら、基準見直しの検討課題として残すのが先。"
+                },
+                {
+                  "t": "偽陽性として経過観察し、その旨を記録する",
+                  "s": 2,
+                  "fb": "正しい。正常な処理による高負荷＝偽陽性。判断と根拠を監視ログに残せば、次に同じアラートが上がったときの材料になる。"
+                }
+              ]
+            }
+          ],
+          "doneText": "バッチは定刻に終了し、負荷は平常に戻った。アラートへの判断は監視ログに残した。",
+          "std": {
+            "type": "手順",
+            "name": "監視アラートの一次確認"
+          }
+        },
+        {
+          "id": "T-202",
+          "kind": "handle",
+          "tag": "D 相談",
+          "title": "自宅からVPNが何度も切れる",
+          "from": "営業部・在宅勤務の利用者",
+          "body": "「夜の作業中、VPNが何度も切れてしまいます。明日の朝までに資料を仕上げたいのですが。」",
+          "steps": [
+            {
+              "q": "まず確認するのは？",
+              "choices": [
+                {
+                  "t": "利用者のPCを再起動してもらう",
+                  "s": 0,
+                  "fb": "再起動は切り分けの前にやると、証跡（いつ・どう切れたか）が消える。まず状況の確認。"
+                },
+                {
+                  "t": "影響範囲（その人だけか、他の在宅者もか）",
+                  "s": 2,
+                  "fb": "正しい。面で起きていれば装置側、1人だけなら利用者側の可能性が上がる。範囲で当たりが変わる。"
+                },
+                {
+                  "t": "すぐVPN装置の状態を見る",
+                  "s": 1,
+                  "fb": "装置側なら面で起きるはず。見ること自体は無駄ではないが、範囲の確認が先だと無駄足が減る。"
+                }
+              ]
+            },
+            {
+              "text": "他の在宅者からは報告なし。その人だけの症状と分かった。",
+              "q": "次の案内は？",
+              "choices": [
+                {
+                  "t": "有線接続と、別端末での再現を確認してもらう",
+                  "s": 2,
+                  "fb": "正しい。自宅回線（Wi-Fi）側か、端末側かを分ける案内。今夜のうちに当たりが付く。"
+                },
+                {
+                  "t": "VPNアカウントを作り直す",
+                  "s": 0,
+                  "fb": "根拠のない作り直しは切り分けにならない。設定を変えるのは、原因の当たりが付いてから。"
+                },
+                {
+                  "t": "翌朝まで我慢してもらう",
+                  "s": 1,
+                  "fb": "朝までに資料が必要な案件。今夜できる切り分けの案内が先で、我慢は最後の選択肢。"
+                }
+              ]
+            }
+          ],
+          "doneText": "有線では安定すると判明。自宅Wi-Fi側の要因が濃厚で、翌日中に詳しく見る申し送りを残した。",
+          "std": {
+            "type": "FAQ",
+            "name": "VPNが切れるときの確認手順"
+          }
+        },
+        {
+          "id": "D-202",
+          "kind": "dive",
+          "tag": "E 障害",
+          "title": "夜間バッチの異常終了",
+          "from": "ジョブ管理システム（自動通知）",
+          "body": "深夜2時。ジョブ管理システムから「売上集計バッチが異常終了した」と通知が来た。朝の帳票に直結するバッチだ。",
+          "steps": [
+            {
+              "phase": "初報受付・影響範囲の確認",
+              "q": "まず何を固める？",
+              "choices": [
+                {
+                  "t": "すぐバッチを再実行する",
+                  "s": 0,
+                  "fb": "処理済み分が二重になる恐れがある。まず「どこまで処理が進んだか」の状態確認。"
+                },
+                {
+                  "t": "翌朝の担当へ丸投げする",
+                  "s": 1,
+                  "fb": "申し送り自体は必要だが、初動の確認なしでは渡せない。渡す材料を固めるのが先。"
+                },
+                {
+                  "t": "どこまで処理が進んで異常終了したか（処理済み範囲）を確認する",
+                  "s": 2,
+                  "fb": "正しい初動。処理済み範囲が分からなければ、再実行の可否も影響範囲も判断できない。"
+                }
+              ]
+            },
+            {
+              "phase": "症状分類・一次切り分け",
+              "text": "ログを見ると、外部から届く売上データを取り込む段でエラーになっていた。他のバッチやシステムは正常。",
+              "q": "切り分けの当たりは？",
+              "choices": [
+                {
+                  "t": "取り込みデータ側の問題が濃厚",
+                  "s": 2,
+                  "fb": "正しい。エラーは取り込みの段に局所化し、他は正常。「どこで止まったか」が当たりを決める。"
+                },
+                {
+                  "t": "サーバー全体の障害",
+                  "s": 1,
+                  "fb": "他のバッチやシステムが正常な以上、寄せにくい。当たりは局所化した範囲で付ける。"
+                },
+                {
+                  "t": "ジョブ管理システムの誤報",
+                  "s": 0,
+                  "fb": "ログに実エラーがある以上、誤報扱いはしない。通知は正しかった。"
+                }
+              ]
+            },
+            {
+              "phase": "母数確定・広域スキャン",
+              "q": "影響の広がりをどう確定する？",
+              "choices": [
+                {
+                  "t": "終わったバッチだけ見て閉じる",
+                  "s": 0,
+                  "fb": "後続ジョブが止まったままだと、朝の帳票が静かに欠ける。影響は下流まで見る。"
+                },
+                {
+                  "t": "後続ジョブ（集計→帳票→連携）の停止範囲を確認する",
+                  "s": 2,
+                  "fb": "正しい。母数の確定とは、この障害で何が・どこまで止まっているかを数えること。ここが対処の範囲になる。"
+                },
+                {
+                  "t": "全ジョブを止めて総点検する",
+                  "s": 1,
+                  "fb": "広げすぎは、無事な処理まで止めて朝の業務を圧迫する。影響範囲に絞る。"
+                }
+              ]
+            },
+            {
+              "phase": "対処・切り戻しの判断",
+              "text": "後続は2本止まっている。原因は、取り込みデータの特定1レコードの形式異常と分かった。異常レコードを除けば再実行できる作りで、処理済み分は再実行しても二重にならない（冪等）ことも確認できた。",
+              "q": "対処は？",
+              "choices": [
+                {
+                  "t": "異常レコードごと無理に通す",
+                  "s": 0,
+                  "fb": "形式異常のデータを本番に混ぜると、集計の数字が静かに狂う。今夜の速さより、数字の正しさ。"
+                },
+                {
+                  "t": "今夜は諦めて翌朝対応にする",
+                  "s": 1,
+                  "fb": "後続が止まったままだと朝の帳票が間に合わない。今夜通せる道（冪等の確認済み）があるなら、通す判断も当番の仕事。"
+                },
+                {
+                  "t": "異常レコードを退避し、バッチを再実行して後続まで通す",
+                  "s": 2,
+                  "fb": "正しい。退避した1件は申し送りに残し、残りは今夜のうちに正常系へ戻す。"
+                }
+              ]
+            },
+            {
+              "phase": "統合報告・申し送り",
+              "q": "夜勤明けの締め方は？",
+              "choices": [
+                {
+                  "t": "経緯・対処・残件を申し送りに書き、関係者へ朝イチで共有する。入力チェックの追加を再発防止として手順化する",
+                  "s": 2,
+                  "fb": "正しい締め方。夜の出来事は、申し送りの質で朝の動きが決まる。退避した1件の扱いも、ここで初めて引き継がれる。"
+                },
+                {
+                  "t": "直ったので記録は不要",
+                  "s": 0,
+                  "fb": "退避したレコードの存在が消えると、その1件は永遠に集計から漏れる。記録は復旧の一部。"
+                },
+                {
+                  "t": "口頭で軽く伝える",
+                  "s": 1,
+                  "fb": "口頭だけでは、退避レコードのような残件が抜け落ちる。申し送りは書面が基本。"
+                }
+              ]
+            }
+          ],
+          "doneText": "バッチは明け方までに後続まで完了し、朝の帳票はいつもどおり出た。申し送りには、入力データの形式チェックを前段に足す提案が残った。",
+          "std": {
+            "type": "手順",
+            "name": "夜間バッチ異常時の初動と申し送り"
+          }
+        }
       ]
     }
   ]
@@ -525,7 +838,7 @@
       var s = JSON.parse(localStorage.getItem(SAVE_KEY));
       if(s && s.assets) return s;
     }catch(e){}
-    return { cleared: [], assets: { faq: 0, proc: 0, auto: 0 }, stdNames: [] };
+    return { cleared: [], assets: { faq: 0, proc: 0, auto: 0 }, stdNames: [], stats: { handled: 0, auto: 0 } };
   }
   function storeSave(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
@@ -540,26 +853,41 @@
   function stdTotal(){ return save.assets.faq + save.assets.proc + save.assets.auto; }
 
   /* ---------- shift select ---------- */
+  function autoRate(){
+    if(!save.stats || !save.stats.handled) return 0;
+    return Math.round(save.stats.auto / save.stats.handled * 100);
+  }
   function renderShifts(){
     $('st-rank').textContent = SC.ranks[Math.min(save.cleared.length, SC.ranks.length-1)];
     $('st-std').innerHTML = stdTotal() + '<small> 件</small>';
-    $('st-auto').innerHTML = '0<small>%</small>';
+    $('st-auto').innerHTML = autoRate() + '<small>%</small>';
     var list = $('shift-list');
     list.innerHTML = '';
-    SC.shifts.forEach(function(sh){
+    SC.shifts.forEach(function(sh, idx){
       var cleared = save.cleared.indexOf(sh.id) >= 0;
+      var prevCleared = idx === 0 || save.cleared.indexOf(SC.shifts[idx-1].id) >= 0;
+      if(!prevCleared){
+        var lc = document.createElement('div');
+        lc.className = 'card locked';
+        lc.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + sh.no + '</span>' +
+          '<span class="ttl">' + sh.title + '</span><span class="badge">ロック中</span></div>' +
+          '<div class="meta">前のシフトを終えると解放される。</div>';
+        list.appendChild(lc);
+        return;
+      }
       var b = document.createElement('button');
       b.className = 'card';
       b.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + sh.no + '</span>' +
         '<span class="ttl">' + sh.title + '</span>' +
         (cleared ? '<span class="badge done">対応済み</span>' : '<span class="badge">未対応</span>') + '</div>' +
-        '<div class="meta">案件 ' + sh.cases.length + ' 件（深掘り障害を含む）</div>';
+        '<div class="meta">' + (sh.meta || ('案件 ' + sh.cases.length + ' 件')) + '</div>';
       b.addEventListener('click', function(){ openShift(sh); });
       list.appendChild(b);
     });
+    var nextNo = SC.shifts.length + 1;
     var lock = document.createElement('div');
     lock.className = 'card locked';
-    lock.innerHTML = '<div class="row1"><span class="tid">SHIFT 2</span><span class="ttl">夜勤デビュー</span><span class="badge">近日</span></div>' +
+    lock.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + nextNo + '</span><span class="ttl">近日</span><span class="badge">制作中</span></div>' +
       '<div class="meta">次のシフトは制作中。標準化の蓄積はここへ引き継がれる。</div>';
     list.appendChild(lock);
   }
@@ -567,14 +895,24 @@
   /* ---------- shift / queue ---------- */
   function openShift(sh){
     session = { shift: sh, done: {}, arrived: false, stdPick: null };
+    sh.cases.forEach(function(c){
+      if(c.kind === 'auto' && save.stdNames.indexOf(c.stdName) >= 0){
+        session.done[c.id] = { auto: true, score: 0, max: 0, tally: {2:0, 1:0, 0:0} };
+      }
+    });
     $('shift-crumb').textContent = 'SHIFT ' + sh.no + ' — ' + sh.title;
     $('shift-intro').textContent = sh.intro;
     renderQueue(false);
     show('scr-shift');
   }
+  function caseVisible(c){
+    if(c.kind === 'auto') return save.stdNames.indexOf(c.stdName) >= 0;
+    if(c.kind === 'dive') return diveVisible();
+    return true;
+  }
   function nonDiveDone(){
     var n = 0;
-    session.shift.cases.forEach(function(c){ if(c.kind !== 'dive' && session.done[c.id]) n++; });
+    session.shift.cases.forEach(function(c){ if(c.kind !== 'dive' && c.kind !== 'auto' && session.done[c.id]) n++; });
     return n;
   }
   function diveVisible(){
@@ -587,11 +925,21 @@
     q.innerHTML = '';
     var total = 0, doneN = 0;
     sh.cases.forEach(function(c){
-      var isDive = c.kind === 'dive';
-      if(isDive && !diveVisible()) return;
+      if(!caseVisible(c)) return;
       total++;
       var d = session.done[c.id];
       if(d) doneN++;
+      if(c.kind === 'auto'){
+        var ac = document.createElement('div');
+        ac.className = 'card';
+        ac.innerHTML = '<div class="row1"><span class="tid">' + c.id + '</span><span class="ttl">' + c.title + '</span>' +
+          '<span class="badge done">' + (c.autoBadge || '自動処理済み') + '</span></div>' +
+          '<div class="meta">' + c.tag + ' ／ ' + c.from + '</div>' +
+          '<div class="desc">' + c.note + '</div>';
+        q.appendChild(ac);
+        return;
+      }
+      var isDive = c.kind === 'dive';
       var b = document.createElement('button');
       b.className = 'card' + (isDive && justArrived && !d ? ' arrive' : '');
       var badge = d ? '<span class="badge done">完了</span>'
@@ -706,7 +1054,10 @@
       var d = session.done[c.id];
       if(d && c.kind === 'route' && d.score === 2) routeOk++;
     });
+    var autoN = 0;
+    sh.cases.forEach(function(c){ if(c.kind === 'auto' && session.done[c.id]) autoN++; });
     rows += '<tr><td>対応件数</td><td>' + handled + ' 件</td></tr>';
+    if(autoN > 0) rows += '<tr><td>うち自動処理（標準化の効果）</td><td>' + autoN + ' 件</td></tr>';
     rows += '<tr><td>振り分けの正解</td><td>' + routeOk + ' / ' + routeN + '</td></tr>';
     rows += '<tr><td>判断（適切／要改善／不適切）</td><td>' + tally[2] + '／' + tally[1] + '／' + tally[0] + '</td></tr>';
     rows += '<tr><td>スコア</td><td>' + totalScore + ' / ' + totalMax + '</td></tr>';
@@ -746,7 +1097,12 @@
         picks.appendChild(b);
       });
     }
-    $('rep-note').textContent = '次の呼称「一次当番」へは、シフトの実績と標準化の蓄積が条件になる。登録した FAQ・手順は、以後のシフトで同型案件を自動で片づける力になる。';
+    if(already){
+      $('rep-note').textContent = 'このシフトは記録済み。標準化の蓄積と統計は増えないが、判断の練習はいつでもできる。';
+    } else {
+      var nextRank = SC.ranks[Math.min(save.cleared.length + 1, SC.ranks.length - 1)];
+      $('rep-note').textContent = '記録すると、呼称は「' + nextRank + '」になる。登録した FAQ・手順は、以後のシフトで同型案件を自動で片づける力になる。';
+    }
     show('scr-report');
   }
   $('btn-rep-done').addEventListener('click', function(){
@@ -763,6 +1119,13 @@
         if(st.type === '手順') save.assets.proc++; else save.assets.faq++;
         if(save.stdNames.indexOf(st.name) < 0) save.stdNames.push(st.name);
       }
+      if(!save.stats) save.stats = { handled: 0, auto: 0 };
+      var hN = 0, aN = 0;
+      sh.cases.forEach(function(c){
+        if(session.done[c.id]){ hN++; if(c.kind === 'auto') aN++; }
+      });
+      save.stats.handled += hN;
+      save.stats.auto += aN;
       save.cleared.push(sh.id);
       storeSave();
     }
