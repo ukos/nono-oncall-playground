@@ -60,6 +60,8 @@
   .casebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
   .casebox .from{color:var(--muted);font-size:13px;margin-bottom:6px}
   .casebox .body{font-size:16px;line-height:1.8;white-space:pre-wrap}
+  .basebox{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:12px;padding:12px 16px;margin-bottom:14px;font-size:14px;line-height:1.7;color:var(--muted)}
+  .basebox b{color:var(--amber);font-weight:700;margin-right:8px}
   .phase{display:inline-block;font-size:12px;color:#191104;background:var(--amber);border-radius:6px;
     padding:2px 10px;font-weight:700;letter-spacing:.06em;margin-bottom:10px}
   .qtext{font-size:16px;font-weight:700;margin:4px 0 12px;line-height:1.7}
@@ -105,7 +107,7 @@
         <b>4. 仕組みに残す</b> — 捌いた案件を FAQ・手順・自動化に反映すると、以後のシフトで同型案件が自動で片づくようになる。
       </div>
     </div>
-    <p class="ver">ONCALL ver. 0.3</p>
+    <p class="ver">ONCALL ver. 0.4</p>
   </section>
 
   <!-- SHIFT SELECT -->
@@ -139,6 +141,7 @@
       <div class="from" id="case-from"></div>
       <div class="body" id="case-body"></div>
     </div>
+    <div class="basebox" id="case-base" style="display:none"></div>
     <div id="case-step"></div>
     <div class="feedback" id="case-fb"><div class="fv" id="case-fv"></div><div id="case-fbtxt"></div></div>
     <div class="donetext" id="case-done"></div>
@@ -820,6 +823,349 @@
           }
         }
       ]
+    },
+    {
+      "id": "shift3",
+      "no": 3,
+      "title": "基準づくり",
+      "diveAfter": 2,
+      "meta": "案件 8 件（深掘り障害＋基準づくりを含む）",
+      "intro": "当番リーダーとしての初シフト。最近、「同じアラートでも当番によって対応が違う」という声が上がっている。\n基準のある仕事と、ない仕事。その差が見える一日になる。",
+      "cases": [
+        {
+          "id": "A-301",
+          "kind": "auto",
+          "stdName": "夜間バッチ異常時の初動と申し送り",
+          "title": "夜間バッチがまた異常終了した",
+          "tag": "E 障害（定型）",
+          "from": "夜間監視（自動通知）",
+          "note": "手順「夜間バッチ異常時の初動と申し送り」どおり、異常レコードを退避して再実行。今朝までに正常終了し、申し送りも記録済み。当番の手はかかっていない。"
+        },
+        {
+          "id": "A-302",
+          "kind": "auto",
+          "stdName": "監視アラートの一次確認",
+          "title": "監視アラート: CPU使用率が高い",
+          "tag": "E アラート",
+          "from": "監視システム（自動通知）",
+          "note": "手順「監視アラートの一次確認」で内訳を確認し、月末集計バッチと即断。経過観察でクローズ済み。"
+        },
+        {
+          "id": "A-303",
+          "kind": "auto",
+          "stdName": "VPNが切れるときの確認手順",
+          "title": "自宅からVPNが切れる（別の利用者）",
+          "tag": "D 相談",
+          "from": "営業部・在宅勤務の利用者",
+          "note": "FAQ「VPNが切れるときの確認手順」を見て、有線接続への切り替えで自己解決。解決の連絡だけが届いた。"
+        },
+        {
+          "id": "T-301",
+          "kind": "handle",
+          "tag": "D 相談",
+          "from": "総務部・利用者",
+          "title": "アラートの対応が当番で違うのはなぜ",
+          "body": "ファイルサーバーのディスク使用率85%のアラート。昨日の当番は緊急で増設対応、今朝の当番は様子見でクローズした。\n利用部門から「どちらが正しいのか。そもそも基準はあるのか」と問い合わせが来た。",
+          "baseNote": "この領域には、対応を決める基準がまだない",
+          "steps": [
+            {
+              "q": "まず何を確認する？",
+              "choices": [
+                {
+                  "t": "昨日と今朝、どちらの当番の判断が正しかったかを決める",
+                  "s": 1,
+                  "fb": "個人の判断の優劣を決めても、次も同じことが起きる。先に見るべきは、判断の拠り所があったかどうか。"
+                },
+                {
+                  "t": "使用率の閾値と、超えたときの対応を定めた基準があるかを確認する",
+                  "s": 2,
+                  "fb": "基準そのものが存在しなかった。85%で様子見か増設かは、決めようがない状態だった——当番のせいではない。"
+                },
+                {
+                  "t": "アラート自体を止めて、様子を見る",
+                  "s": 0,
+                  "fb": "検知を止めるのは最後の手段。判断が割れるという問題は残ったままになる。"
+                }
+              ]
+            },
+            {
+              "q": "当面と今後、どう扱う？",
+              "choices": [
+                {
+                  "t": "ベテランの判断を正解として、口頭で共有する",
+                  "s": 1,
+                  "fb": "人に紐づく共有は、その人がいない夜勤では効かない。文書の基準にして初めて、前提資産になる。"
+                },
+                {
+                  "t": "次に同じアラートが来たら、その場で当番リーダーが決める",
+                  "s": 0,
+                  "fb": "毎回のエスカレーションでは当番が回らない。決める回数を減らすのが、基準の役割。"
+                },
+                {
+                  "t": "基準ができるまで暫定の閾値と一次対応を申し合わせ、基準づくりを改善テーマとして起票する",
+                  "s": 2,
+                  "fb": "暫定ルールで今日を回し、恒久的には基準を作る。基準づくりは G（改善）の仕事として表に出す。"
+                }
+              ]
+            }
+          ],
+          "std": {
+            "type": "手順",
+            "name": "使用率アラートの暫定対応"
+          },
+          "doneText": "基準がない領域では、判断が人に寄る。暫定ルール＋基準づくりの起票で返した。"
+        },
+        {
+          "id": "T-302",
+          "kind": "route",
+          "tag": "D 問い合わせ",
+          "from": "人事部・利用者",
+          "title": "パスワードの決まりを教えてほしい",
+          "body": "新入社員の初期設定について、パスワードの長さと条件を教えてほしいという問い合わせ。",
+          "baseNote": "基準あり: パスワードポリシー（12文字以上／使い回し禁止／MFA必須）",
+          "steps": [
+            {
+              "q": "どう返す？",
+              "choices": [
+                {
+                  "t": "自分のパスワードの作り方を例に答える",
+                  "s": 0,
+                  "fb": "個人の流儀は基準ではない。基準がある領域では、基準をそのまま案内するのが速くて正確。"
+                },
+                {
+                  "t": "セキュリティ担当へそのまま転送する",
+                  "s": 1,
+                  "fb": "基準文書で答えられる問い合わせまで回すと、担当も当番も詰まる。分類の時点で、基準の有無を見たい。"
+                },
+                {
+                  "t": "パスワードポリシーの該当箇所を案内して回答する",
+                  "s": 2,
+                  "fb": "基準がある領域は即答できる。これが「先に基準があると、分類・判断が速く正確になる」ということ。"
+                }
+              ]
+            }
+          ],
+          "doneText": "基準がある領域は即答で完了。基準は前提資産。"
+        },
+        {
+          "id": "T-303",
+          "kind": "handle",
+          "tag": "D 相談",
+          "from": "営業部・利用者",
+          "title": "新しいSaaSを使いたい",
+          "body": "部門で新しいSaaS（顧客管理ツール）を使いたいという相談。まずは無料プランで試したい、という。",
+          "baseNote": "この領域には、利用可否を判断する基準がまだない",
+          "steps": [
+            {
+              "q": "最初に何をする？",
+              "choices": [
+                {
+                  "t": "無料プランなら問題ないので、試用を許可する",
+                  "s": 0,
+                  "fb": "無料かどうかは判断材料の一部でしかない。顧客データを入れれば、対価がなくても情報の持ち出しになる。"
+                },
+                {
+                  "t": "前例がないので断る",
+                  "s": 1,
+                  "fb": "断るのも一つの判断だが、理由が「前例なし」では利用者は納得せず、影で使い始める入口になる。"
+                },
+                {
+                  "t": "扱うデータの種類・認証方式・データの保管場所など、確認すべき観点を洗い出す",
+                  "s": 2,
+                  "fb": "基準がない相談では、まず観点を揃える。観点が揃えば、判断の場でも比較ができる。"
+                }
+              ]
+            },
+            {
+              "q": "判断はどう進める？",
+              "choices": [
+                {
+                  "t": "自分の一存で可否を決めて記録する",
+                  "s": 0,
+                  "fb": "セキュリティと契約にまたがる判断を、個人で抱えない。決める場と、決める材料を分ける。"
+                },
+                {
+                  "t": "洗い出した観点をセキュリティレビューの場へ上げ、観点リスト自体を次の相談の基準として残す",
+                  "s": 2,
+                  "fb": "判断はレビューの場へ、観点は基準へ。一度の相談が、次の相談の前提資産になる。"
+                },
+                {
+                  "t": "ベンダーの資料をそのまま添えて、上司に判断を仰ぐ",
+                  "s": 1,
+                  "fb": "材料がベンダー視点だけでは偏る。自側の観点で揃えた資料があってこそ、判断ができる。"
+                }
+              ]
+            }
+          ],
+          "std": {
+            "type": "FAQ",
+            "name": "新しいSaaSを使いたいときの確認観点"
+          },
+          "doneText": "基準がない相談は、観点を揃えて判断の場へ。観点リストは次の基準になる。"
+        },
+        {
+          "id": "D-301",
+          "kind": "dive",
+          "tag": "E 障害",
+          "from": "複数部門からの連絡",
+          "title": "監視は緑なのに『遅い』",
+          "body": "業務システムが「遅い」という連絡が、午前中だけで5件。監視ダッシュボードは全て正常範囲を示している。\n利用者は「いつもと違う」と言うが、比べる物差しがない。",
+          "steps": [
+            {
+              "phase": "局面1: 初報受付・影響範囲の確認",
+              "text": "苦情は複数部門から届いている。まず母数を固める。",
+              "q": "最初に揃える情報は？",
+              "choices": [
+                {
+                  "t": "苦情のあった部門・時間帯・操作（何の画面で何をしたときか）を集める",
+                  "s": 2,
+                  "fb": "「遅い」を操作と時間に分解すると、集中が見える。午前中の、特定の操作に偏っていた。"
+                },
+                {
+                  "t": "監視が正常なので、利用者側の問題として様子を見る",
+                  "s": 0,
+                  "fb": "監視が測っていないものは、監視には映らない。緑＝正常とは限らない。"
+                },
+                {
+                  "t": "サーバーを再起動して様子を見る",
+                  "s": 1,
+                  "fb": "原因も範囲も分からないままの再起動は、証跡を消して業務も止める。"
+                }
+              ]
+            },
+            {
+              "phase": "局面2: 症状分類・一次切り分け",
+              "text": "サーバー資源もネットワークも正常。では、何が遅いのか。",
+              "q": "次に見るものは？",
+              "choices": [
+                {
+                  "t": "端末の世代を確認し、古い端末の利用者だけかを見る",
+                  "s": 1,
+                  "fb": "端末要因もあり得るが、部門をまたいでいる時点で、共通側を先に疑いたい。"
+                },
+                {
+                  "t": "アプリケーションの応答時間そのものを、ログから復元して測る",
+                  "s": 2,
+                  "fb": "資源の使用率と利用者の体感は、別のもの。測っていなかった「応答時間」を、初めて数字にした。"
+                },
+                {
+                  "t": "ベンダーへ「遅いので調べてほしい」と丸ごと渡す",
+                  "s": 0,
+                  "fb": "切り分けの前では、ベンダーも測る対象を決められない。"
+                }
+              ]
+            },
+            {
+              "phase": "局面3: 母数確定・広域スキャン",
+              "text": "ログから、全操作の応答時間を集計した。",
+              "q": "集計で見えたことは？",
+              "choices": [
+                {
+                  "t": "特定の利用者だけが遅い",
+                  "s": 0,
+                  "fb": "利用者では分かれていなかった。操作で分かれていた。"
+                },
+                {
+                  "t": "全体的に少しずつ遅くなっている",
+                  "s": 1,
+                  "fb": "実際は全体ではない。一部の悪化が、平均を引っ張っていた。"
+                },
+                {
+                  "t": "特定の検索操作だけが、先週から桁違いに遅い",
+                  "s": 2,
+                  "fb": "検索操作だけが3秒から40秒へ。他の操作は先週と変わらない。「遅い」の正体は、この操作だった。"
+                }
+              ]
+            },
+            {
+              "phase": "局面4: 変更相関・対処の判断",
+              "text": "先週、その検索対象のデータが、月次取り込みで大きく増えていた。",
+              "q": "対処の進め方は？",
+              "choices": [
+                {
+                  "t": "データを間引いて検索を速くする",
+                  "s": 0,
+                  "fb": "業務データを勝手に減らす対処は論外。速さの前に、正しさ。"
+                },
+                {
+                  "t": "取り込みを止めて、先週の状態に戻す",
+                  "s": 1,
+                  "fb": "業務の月次処理を止める影響の方が大きい。戻すのは対処ではなく回避。"
+                },
+                {
+                  "t": "利用者へ検索条件の絞り込みを暫定案内し、恒久対処（検索のインデックス追加）は検証してから入れる",
+                  "s": 2,
+                  "fb": "暫定で今日の業務を回し、恒久対処は検証付きで。データ量の増加とインデックス不足の相関も、記録に残す。"
+                }
+              ]
+            },
+            {
+              "phase": "局面5: 統合報告・再発防止",
+              "text": "対処は入った。今回の本当の弱点は、応答時間に基準も測定もなかったことだ。",
+              "q": "再発防止として残すものは？",
+              "choices": [
+                {
+                  "t": "担当者へ「今後は体感の変化に気をつける」と申し送る",
+                  "s": 0,
+                  "fb": "気づくかどうかが人頼みでは、同じことがまた起きる。"
+                },
+                {
+                  "t": "主要操作の応答時間に基準値（通常は数秒以内）を定め、定期的に測って基準と比べる仕組みを作る",
+                  "s": 2,
+                  "fb": "基準と測定があれば、次の悪化は苦情の前に検知できる。これが A（基準）を前提資産にするということ。"
+                },
+                {
+                  "t": "苦情の件数を報告書に記録して閉じる",
+                  "s": 1,
+                  "fb": "記録は必要だが、それだけでは、次に「遅い」が来たときの物差しがない。"
+                }
+              ]
+            }
+          ],
+          "std": {
+            "type": "基準",
+            "name": "主要操作の応答時間の基準と測定"
+          },
+          "doneText": "「遅い」の正体は特定操作の悪化。残すのは基準と測定——次の悪化は、苦情より先に見つける。"
+        },
+        {
+          "id": "T-304",
+          "kind": "handle",
+          "afterDive": true,
+          "tag": "D 相談",
+          "from": "総務部・利用者",
+          "title": "また『遅い』と感じたが",
+          "body": "同じ業務システムについて、今度は1件だけ「遅い気がする」と連絡があった。\n応答時間の測定値を確認すると、基準の範囲内だった。",
+          "baseNote": "基準あり: 主要操作の応答時間の基準と測定（このシフトで作成）",
+          "steps": [
+            {
+              "q": "どう判断する？",
+              "choices": [
+                {
+                  "t": "大事を取って、もう一度全操作の集計からやり直す",
+                  "s": 1,
+                  "fb": "測定の仕組みは、そのために作った。毎回ゼロからでは、仕組みが活きない。"
+                },
+                {
+                  "t": "苦情があった以上、障害として扱う",
+                  "s": 0,
+                  "fb": "体感の連絡は大切だが、基準と測定値がある以上、まず数字で線を引く。"
+                },
+                {
+                  "t": "測定値が基準内なので様子見として記録し、基準を超えたら自動で上がる仕組みになっている旨を添えて返す",
+                  "s": 2,
+                  "fb": "基準があるから即断できる。さっきの深掘りとの差が、基準の価値そのもの。"
+                }
+              ]
+            }
+          ],
+          "std": {
+            "type": "FAQ",
+            "name": "システムが遅いと感じたら（基準値と測り方）"
+          },
+          "doneText": "同じ『遅い』でも、今度は基準と測定値で即断。基準づくりの効果が、その場で出た。"
+        }
+      ]
     }
   ]
 }
@@ -838,7 +1184,7 @@
       var s = JSON.parse(localStorage.getItem(SAVE_KEY));
       if(s && s.assets) return s;
     }catch(e){}
-    return { cleared: [], assets: { faq: 0, proc: 0, auto: 0 }, stdNames: [], stats: { handled: 0, auto: 0 } };
+    return { cleared: [], assets: { faq: 0, proc: 0, auto: 0, base: 0 }, stdNames: [], stats: { handled: 0, auto: 0 } };
   }
   function storeSave(){
     try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
@@ -850,7 +1196,13 @@
     $(id).classList.add('on');
     window.scrollTo(0,0);
   }
-  function stdTotal(){ return save.assets.faq + save.assets.proc + save.assets.auto; }
+  function stdTotal(){ return save.assets.faq + save.assets.proc + save.assets.auto + (save.assets.base || 0); }
+  function addStd(st){
+    if(st.type === '手順') save.assets.proc++;
+    else if(st.type === '基準') save.assets.base = (save.assets.base || 0) + 1;
+    else save.assets.faq++;
+    if(save.stdNames.indexOf(st.name) < 0) save.stdNames.push(st.name);
+  }
 
   /* ---------- shift select ---------- */
   function autoRate(){
@@ -908,6 +1260,10 @@
   function caseVisible(c){
     if(c.kind === 'auto') return save.stdNames.indexOf(c.stdName) >= 0;
     if(c.kind === 'dive') return diveVisible();
+    if(c.afterDive){
+      var dive = session.shift.cases.find(function(x){ return x.kind === 'dive'; });
+      return !!(dive && session.done[dive.id]);
+    }
     return true;
   }
   function nonDiveDone(){
@@ -966,6 +1322,16 @@
     $('case-crumb').textContent = c.id + ' — ' + c.tag;
     $('case-from').textContent = c.from;
     $('case-body').textContent = c.body;
+    var baseEl = $('case-base');
+    if(c.baseNote){
+      baseEl.innerHTML = '';
+      var bb = document.createElement('b'); bb.textContent = 'A 基準';
+      baseEl.appendChild(bb);
+      baseEl.appendChild(document.createTextNode(c.baseNote));
+      baseEl.style.display = 'block';
+    } else {
+      baseEl.style.display = 'none';
+    }
     $('case-done').classList.remove('show');
     $('btn-case-back').style.display = 'none';
     renderStep();
@@ -1073,7 +1439,7 @@
     });
     var html = '<h2 class="sec">標準化の登録（G: 改善）</h2>';
     if(dive){
-      html += '<div class="repbox"><p class="note">深掘り障害の再発防止として、手順「' + dive.std.name + '」を登録' + (already ? '済み' : '') + '。</p></div>';
+      html += '<div class="repbox"><p class="note">深掘り障害の再発防止として、' + dive.std.type + '「' + dive.std.name + '」を登録' + (already ? '済み' : '') + '。</p></div>';
     }
     if(already){
       html += '<div class="repbox"><p class="note">このシフトは記録済みのため、標準化の蓄積は増えません（再挑戦はスコア確認用）。</p></div>';
@@ -1101,7 +1467,7 @@
       $('rep-note').textContent = 'このシフトは記録済み。標準化の蓄積と統計は増えないが、判断の練習はいつでもできる。';
     } else {
       var nextRank = SC.ranks[Math.min(save.cleared.length + 1, SC.ranks.length - 1)];
-      $('rep-note').textContent = '記録すると、呼称は「' + nextRank + '」になる。登録した FAQ・手順は、以後のシフトで同型案件を自動で片づける力になる。';
+      $('rep-note').textContent = '記録すると、呼称は「' + nextRank + '」になる。登録した FAQ・手順は以後のシフトで同型案件を自動で片づける力に、基準は判断の前提になる。';
     }
     show('scr-report');
   }
@@ -1109,16 +1475,9 @@
     var sh = session.shift;
     if(save.cleared.indexOf(sh.id) < 0){
       sh.cases.forEach(function(c){
-        if(c.kind === 'dive' && session.done[c.id] && c.std){
-          if(c.std.type === '手順') save.assets.proc++; else save.assets.faq++;
-          if(save.stdNames.indexOf(c.std.name) < 0) save.stdNames.push(c.std.name);
-        }
+        if(c.kind === 'dive' && session.done[c.id] && c.std) addStd(c.std);
       });
-      if(session.stdPick && session.stdPick.std){
-        var st = session.stdPick.std;
-        if(st.type === '手順') save.assets.proc++; else save.assets.faq++;
-        if(save.stdNames.indexOf(st.name) < 0) save.stdNames.push(st.name);
-      }
+      if(session.stdPick && session.stdPick.std) addStd(session.stdPick.std);
       if(!save.stats) save.stats = { handled: 0, auto: 0 };
       var hN = 0, aN = 0;
       sh.cases.forEach(function(c){
