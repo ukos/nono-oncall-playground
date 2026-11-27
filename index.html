@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>ONCALL — Keep the Lights On</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{
+    --bg:#0d1117; --bg2:#11161f; --card:#161c28; --card2:#1b2334;
+    --line:#2a3448; --text:#e8ecf3; --muted:#9aa7bd; --faint:#67738c;
+    --amber:#f5a623; --amber-dk:#8a5c0d; --ok:#3fb96f; --warn:#e0b341; --bad:#e05c5c;
+    --mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Noto Sans JP',sans-serif;font-size:16px;line-height:1.65}
+  .wrap{max-width:480px;margin:0 auto;padding:0 14px 40px;min-height:100vh}
+  .screen{display:none}
+  .screen.on{display:block}
+  button{font-family:inherit;cursor:pointer}
+  .btn{display:block;width:100%;text-align:left;background:var(--card2);color:var(--text);
+    border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:16px;margin:0 0 10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .btn:active{border-color:var(--amber)}
+  .btn.primary{background:var(--amber);border-color:var(--amber);color:#191104;font-weight:700;text-align:center}
+  .btn.ghost{background:transparent;color:var(--muted)}
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn.sel{border-color:var(--amber);background:#2a2113}
+  .btn.choice{white-space:normal;line-height:1.6}
+  /* title */
+  .titlebox{padding:64px 0 8px;text-align:center}
+  .lamp{display:inline-block;width:.62em;height:.62em;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 18px 4px rgba(245,166,35,.55);vertical-align:baseline;margin:0 .02em;
+    animation:pulse 2.6s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 14px 3px rgba(245,166,35,.45)}50%{box-shadow:0 0 22px 6px rgba(245,166,35,.7)}}
+  .gametitle{font-size:52px;font-weight:800;letter-spacing:.08em;margin:0;line-height:1.1}
+  .gamesub{color:var(--amber);font-size:16px;letter-spacing:.22em;margin:10px 0 0;font-weight:600}
+  .tagline{color:var(--muted);font-size:14px;margin:22px 8px 34px;line-height:1.8}
+  .ver{color:var(--faint);font-size:12px;text-align:center;margin-top:26px;font-family:var(--mono)}
+  /* status header */
+  .statbar{display:flex;gap:8px;margin:16px 0 6px}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;text-align:center}
+  .stat .k{font-size:11px;color:var(--faint);letter-spacing:.08em}
+  .stat .v{font-size:17px;font-weight:700;margin-top:1px}
+  .stat .v small{font-size:11px;color:var(--muted);font-weight:400}
+  h2.sec{font-size:14px;color:var(--muted);letter-spacing:.12em;margin:22px 0 10px;font-weight:600}
+  /* shift cards & queue cards */
+  .card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:14px 16px;margin:0 0 10px;color:var(--text)}
+  .card .row1{display:flex;align-items:baseline;gap:8px}
+  .tid{font-family:var(--mono);font-size:12px;color:var(--amber);flex:none}
+  .card .ttl{font-weight:700;font-size:16px}
+  .card .meta{color:var(--muted);font-size:13px;margin-top:3px}
+  .card .desc{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.6}
+  .badge{flex:none;font-size:11px;border:1px solid var(--line);border-radius:20px;padding:1px 9px;color:var(--muted)}
+  .badge.urgent{border-color:var(--bad);color:var(--bad);font-weight:700}
+  .badge.done{border-color:var(--ok);color:var(--ok)}
+  .card.locked{opacity:.5}
+  .card.arrive{border-color:var(--bad);animation:arrive 1.2s ease}
+  @keyframes arrive{0%{background:#3a1d1d}100%{background:var(--card)}}
+  /* case view */
+  .crumb{color:var(--faint);font-size:13px;margin:18px 0 6px;font-family:var(--mono)}
+  .casebox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  .casebox .from{color:var(--muted);font-size:13px;margin-bottom:6px}
+  .casebox .body{font-size:16px;line-height:1.8;white-space:pre-wrap}
+  .phase{display:inline-block;font-size:12px;color:#191104;background:var(--amber);border-radius:6px;
+    padding:2px 10px;font-weight:700;letter-spacing:.06em;margin-bottom:10px}
+  .qtext{font-size:16px;font-weight:700;margin:4px 0 12px;line-height:1.7}
+  .feedback{border-radius:12px;padding:14px 16px;margin:0 0 14px;line-height:1.75;font-size:15px;display:none}
+  .feedback.show{display:block}
+  .feedback.s2{background:#12291b;border:1px solid var(--ok)}
+  .feedback.s1{background:#2b2410;border:1px solid var(--warn)}
+  .feedback.s0{background:#2e1616;border:1px solid var(--bad)}
+  .feedback .fv{font-weight:800;margin-bottom:4px}
+  .feedback.s2 .fv{color:var(--ok)} .feedback.s1 .fv{color:var(--warn)} .feedback.s0 .fv{color:var(--bad)}
+  .donetext{background:#12291b;border:1px solid var(--ok);border-radius:12px;padding:14px 16px;line-height:1.8;margin-bottom:14px;display:none}
+  .donetext.show{display:block}
+  .prog{height:6px;background:var(--card2);border-radius:3px;overflow:hidden;margin:14px 0 4px}
+  .prog i{display:block;height:100%;background:var(--amber);transition:width .4s}
+  .proglabel{font-size:12px;color:var(--faint);text-align:right;font-family:var(--mono)}
+  /* report */
+  .repbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+  .repbox table{width:100%;border-collapse:collapse;font-size:15px}
+  .repbox td{padding:6px 0;border-bottom:1px solid var(--line)}
+  .repbox tr:last-child td{border-bottom:none}
+  .repbox td:last-child{text-align:right;font-weight:700;font-family:var(--mono)}
+  .note{color:var(--muted);font-size:14px;line-height:1.75}
+  .howto{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px;line-height:1.85;font-size:15px}
+  .howto b{color:var(--amber)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- TITLE -->
+  <section id="scr-title" class="screen on">
+    <div class="titlebox">
+      <h1 class="gametitle">ONC<span class="lamp"></span>ALL</h1>
+      <p class="gamesub">KEEP THE LIGHTS ON</p>
+      <p class="tagline">ICTインフラチームの当番として、問い合わせと障害を捌く仕事のゲーム。<br>解くだけでなく、仕組みに残すことが評価される。</p>
+    </div>
+    <button class="btn primary" id="btn-start">シフトを始める</button>
+    <button class="btn ghost" id="btn-howto" style="text-align:center">遊び方</button>
+    <div id="howto-box" style="display:none">
+      <div class="howto">
+        <b>1. 振り分ける</b> — 届いた案件を「定型（バックオフィスへ）」「自分で対応」「深掘り」に分類する。振り分け自体が最初の判断。<br>
+        <b>2. 捌く</b> — 通常案件は短い判断の連なりで対応する。<br>
+        <b>3. 深く潜る</b> — 重大な障害は、初報から再発防止まで障害対応の流れに沿って解く。<br>
+        <b>4. 仕組みに残す</b> — 捌いた案件を FAQ・手順・自動化に反映すると、以後のシフトで同型案件が自動で片づくようになる。
+      </div>
+    </div>
+    <p class="ver">ONCALL ver. 0.1 (prototype)</p>
+  </section>
+
+  <!-- SHIFT SELECT -->
+  <section id="scr-shifts" class="screen">
+    <div class="statbar">
+      <div class="stat"><div class="k">呼称</div><div class="v" id="st-rank">見習い当番</div></div>
+      <div class="stat"><div class="k">標準化</div><div class="v" id="st-std">0<small> 件</small></div></div>
+      <div class="stat"><div class="k">自動化率</div><div class="v" id="st-auto">0<small>%</small></div></div>
+    </div>
+    <h2 class="sec">シフトを選ぶ</h2>
+    <div id="shift-list"></div>
+    <button class="btn ghost" id="btn-back-title" style="text-align:center">タイトルへ戻る</button>
+  </section>
+
+  <!-- SHIFT (QUEUE) -->
+  <section id="scr-shift" class="screen">
+    <p class="crumb" id="shift-crumb">SHIFT 1</p>
+    <div class="casebox"><div class="body" id="shift-intro"></div></div>
+    <div class="prog"><i id="shift-prog" style="width:0%"></i></div>
+    <p class="proglabel" id="shift-proglabel"></p>
+    <h2 class="sec">チケットキュー</h2>
+    <div id="queue"></div>
+    <button class="btn primary" id="btn-report" style="display:none">シフトを終えてレポートへ</button>
+    <button class="btn ghost" id="btn-leave-shift" style="text-align:center">シフト選択へ戻る</button>
+  </section>
+
+  <!-- CASE -->
+  <section id="scr-case" class="screen">
+    <p class="crumb" id="case-crumb"></p>
+    <div class="casebox">
+      <div class="from" id="case-from"></div>
+      <div class="body" id="case-body"></div>
+    </div>
+    <div id="case-step"></div>
+    <div class="feedback" id="case-fb"><div class="fv" id="case-fv"></div><div id="case-fbtxt"></div></div>
+    <div class="donetext" id="case-done"></div>
+    <div id="case-choices"></div>
+    <button class="btn primary" id="btn-case-next" style="display:none">次へ</button>
+    <button class="btn primary" id="btn-case-back" style="display:none">キューへ戻る</button>
+  </section>
+
+  <!-- REPORT -->
+  <section id="scr-report" class="screen">
+    <p class="crumb">SHIFT REPORT</p>
+    <div class="repbox"><table id="rep-table"></table></div>
+    <div id="rep-std"></div>
+    <div class="repbox"><p class="note" id="rep-note"></p></div>
+    <button class="btn primary" id="btn-rep-done">記録してシフト選択へ</button>
+  </section>
+
+</div>
+
+<script type="application/json" id="scenario">
+{
+  "ranks": [
+    "見習い当番",
+    "一次当番",
+    "当番リーダー",
+    "インシデントコマンダー",
+    "運用設計者",
+    "統制責任者"
+  ],
+  "shifts": [
+    {
+      "id": "shift1",
+      "no": 1,
+      "title": "はじめての当番",
+      "intro": "今日から当番デビュー。先輩が最初だけ横に付いてくれる。\n案件はチケットキューに届く。仕事の半分は「振り分け」だ。定型はバックオフィスへ回し、自分の時間は判断が要る案件のために空けておく。",
+      "diveAfter": 2,
+      "cases": [
+        {
+          "id": "T-101",
+          "kind": "route",
+          "tag": "D 問い合わせ",
+          "title": "パスワードを忘れてログインできない",
+          "from": "営業部・利用者",
+          "body": "「朝からPCにログインできません。パスワードをリセットしてください。」",
+          "steps": [
+            {
+              "q": "この案件の振り分けは？",
+              "choices": [
+                {
+                  "t": "バックオフィスへ回す（定型処理）",
+                  "s": 2,
+                  "fb": "正解。本人確認つきのパスワードリセットは、承認済み手順の定型処理。バックオフィスが処理し、結果だけが返ってくる。自分の時間は、判断が要る案件のために空けておく。"
+                },
+                {
+                  "t": "自分で対応する",
+                  "s": 1,
+                  "fb": "間違いではないが、定型処理を自分で抱えると、判断が要る案件に手が回らなくなる。振り分けも仕事のうち。"
+                },
+                {
+                  "t": "深掘りシナリオとして扱う",
+                  "s": 0,
+                  "fb": "これは障害ではない。深掘りは「影響範囲が広い・原因が不明」な案件のもの。ここでは過剰対応になる。"
+                }
+              ]
+            }
+          ],
+          "doneText": "バックオフィスが本人確認のうえリセットを完了。利用者は10分で業務に戻れた。"
+        },
+        {
+          "id": "T-105",
+          "kind": "route",
+          "tag": "D 申請",
+          "title": "ノートPCの追加貸出の申請",
+          "from": "総務部",
+          "body": "「来週の出張用に、ノートPCを1台貸し出してください。」",
+          "steps": [
+            {
+              "q": "この案件の振り分けは？",
+              "choices": [
+                {
+                  "t": "自分で対応する",
+                  "s": 1,
+                  "fb": "在庫確認から台帳更新まで自分でやることもできるが、定型申請は回すのが原則。"
+                },
+                {
+                  "t": "深掘りシナリオとして扱う",
+                  "s": 0,
+                  "fb": "申請に深掘りは不要。深掘りの体力は、本当に必要な案件のために残しておく。"
+                },
+                {
+                  "t": "バックオフィスへ回す（定型処理）",
+                  "s": 2,
+                  "fb": "正解。貸出は在庫・台帳とセットの定型申請処理。資産台帳の更新までバックオフィスが担う。"
+                }
+              ]
+            }
+          ],
+          "doneText": "貸出が手配され、出張前日に受け渡し予定となった。"
+        },
+        {
+          "id": "T-102",
+          "kind": "handle",
+          "tag": "D 相談",
+          "title": "機種変更でMFAアプリを失った",
+          "from": "経理部・利用者",
+          "body": "「スマホを機種変更したら、認証アプリの引き継ぎを忘れてログインできなくなりました。MFAをリセットしてください。」",
+          "steps": [
+            {
+              "q": "MFAのリセットはアカウント乗っ取りに直結する。本人確認をどうする？",
+              "choices": [
+                {
+                  "t": "上長にだけ確認すればよい",
+                  "s": 1,
+                  "fb": "上長確認は補助にはなるが、本人の確認としては弱い。本人へのコールバックと組み合わせるのが確実。"
+                },
+                {
+                  "t": "登録済みの電話番号へコールバックし、社員番号と併せて確認する",
+                  "s": 2,
+                  "fb": "正しい。本人確認は「本人が持つもの・知るもの」の組み合わせで。チャットやメールだけの自己申告でリセットしてはいけない。"
+                },
+                {
+                  "t": "氏名と部署が合っているので、そのままリセットする",
+                  "s": 0,
+                  "fb": "危険。氏名と部署は社内では誰でも知っている情報で、本人確認にならない。なりすましの入口になる。"
+                }
+              ]
+            },
+            {
+              "q": "本人確認が取れた。リセット後の対応は？",
+              "choices": [
+                {
+                  "t": "再登録の手順を案内し、登録完了まで確認する",
+                  "s": 2,
+                  "fb": "正しい。リセットして終わりではなく、再登録が完了して初めて復旧。案内の文面はFAQ化しておくと、次から早い。"
+                },
+                {
+                  "t": "リセットしたので完了として閉じる",
+                  "s": 0,
+                  "fb": "再登録でつまずく人は多い。完了の確認までが対応。"
+                }
+              ]
+            }
+          ],
+          "doneText": "再登録が完了し、ログインできるようになった。",
+          "std": {
+            "type": "FAQ",
+            "name": "機種変更時のMFA再登録"
+          }
+        },
+        {
+          "id": "T-103",
+          "kind": "handle",
+          "tag": "D 問い合わせ",
+          "title": "会議室のディスプレイが映らない",
+          "from": "総務部・会議直前の利用者",
+          "body": "「10分後の会議で使う会議室のディスプレイに、PCの画面が映りません。故障でしょうか。」",
+          "steps": [
+            {
+              "q": "まず何をする？",
+              "choices": [
+                {
+                  "t": "すぐ現地へ駆けつける",
+                  "s": 1,
+                  "fb": "気持ちは分かるが、一次切り分けで直る案件も多い。まず確認を案内し、直らなければ向かう順番が効率的。"
+                },
+                {
+                  "t": "業者へ修理を手配する",
+                  "s": 0,
+                  "fb": "まだ早い。原因が切り分けられていない段階での修理手配は、無駄なコストと時間になりやすい。"
+                },
+                {
+                  "t": "依頼者に一次切り分けを案内する（入力切替とケーブルの確認）",
+                  "s": 2,
+                  "fb": "正しい。「故障」と決めつける前に、現地で確認できる一次切り分けを案内する。入力切替の間違いは定番の原因。"
+                }
+              ]
+            },
+            {
+              "text": "案内どおり確認してもらうと、ディスプレイの入力が別のポートに切り替わっていた。切り替えると映った。",
+              "q": "締めくくりは？",
+              "choices": [
+                {
+                  "t": "直ったので、記録せず閉じる",
+                  "s": 0,
+                  "fb": "記録がないと、次に同じことが起きたとき、最初からやり直しになる。"
+                },
+                {
+                  "t": "会議室に一次切り分けの手順メモを残すよう、総務へ提案する",
+                  "s": 2,
+                  "fb": "良い締め方。同じ問い合わせは必ず繰り返される。現場に手順を残すのが、一番小さな標準化。"
+                }
+              ]
+            }
+          ],
+          "doneText": "会議は定刻に始まった。",
+          "std": {
+            "type": "手順",
+            "name": "会議室ディスプレイの一次切り分け"
+          }
+        },
+        {
+          "id": "T-104",
+          "kind": "handle",
+          "tag": "D セキュリティ事象",
+          "title": "不審なメールの報告",
+          "from": "営業部・利用者",
+          "body": "「『請求書の確認』という件名で、身に覚えのない添付ファイルつきメールが届きました。開いていません。」",
+          "steps": [
+            {
+              "q": "依頼者への最初の指示は？",
+              "choices": [
+                {
+                  "t": "開かず・消さず、そのままにして報告を続ける",
+                  "s": 2,
+                  "fb": "正しい。添付は開かない。そして消してしまうと、同じメールが他に届いていないか調べる手がかりが消える。保全が先。"
+                },
+                {
+                  "t": "危ないので今すぐ削除するよう指示する",
+                  "s": 1,
+                  "fb": "開かない点は正しいが、削除すると横展開の調査ができなくなる。まず保全。"
+                },
+                {
+                  "t": "添付を開いて内容を確認してほしいと頼む",
+                  "s": 0,
+                  "fb": "絶対にダメ。マルウェア感染の入口になる。"
+                }
+              ]
+            },
+            {
+              "q": "次の動きは？",
+              "choices": [
+                {
+                  "t": "この1件の対応で完了とする",
+                  "s": 0,
+                  "fb": "横展開を確認しないと、他の被害を見逃す。"
+                },
+                {
+                  "t": "同種メールが他の社員にも届いていないか、セキュリティ担当と連携して確認する",
+                  "s": 2,
+                  "fb": "正しい。1件の報告は氷山の一角かもしれない。母数を確定させるのが初動の要点で、障害対応の「母数確定」と同じ考え方。"
+                }
+              ]
+            }
+          ],
+          "doneText": "横展開を確認し、同種メールは他に3件。いずれも未開封で、受信側で遮断した。",
+          "std": {
+            "type": "FAQ",
+            "name": "不審メールを受けたら（開かない・消さない・報告）"
+          }
+        },
+        {
+          "id": "D-201",
+          "kind": "dive",
+          "tag": "E 障害",
+          "title": "経理部の共有フォルダにアクセスできない",
+          "from": "経理部・複数名から相次いで連絡",
+          "body": "経理部の複数名から「部の共有フォルダだけ開けない」と連絡が相次いだ。影響が複数名に及んでいる。これは深掘り対象だ。",
+          "steps": [
+            {
+              "phase": "初報受付・影響範囲の確認",
+              "q": "まず何を固める？",
+              "choices": [
+                {
+                  "t": "最初の1人に再ログインを試してもらう",
+                  "s": 1,
+                  "fb": "個別事象なら有効だが、複数名から連絡が来ている時点で「面」での確認が先。"
+                },
+                {
+                  "t": "サーバーを再起動してみる",
+                  "s": 0,
+                  "fb": "原因不明のままの再起動は、証拠を消し、影響を広げることがある。まず状況把握。"
+                },
+                {
+                  "t": "影響範囲（誰が・どのフォルダに・いつから）を聞き取る",
+                  "s": 2,
+                  "fb": "正しい初動。影響範囲と緊急度が固まらないと、切り分けの当たりが付けられない。"
+                }
+              ]
+            },
+            {
+              "phase": "症状分類・一次切り分け",
+              "text": "聞き取りの結果: 経理部全員が、同じフォルダだけ開けない。他の共有フォルダは正常。ネットワークも正常。「今朝から」とのこと。",
+              "q": "切り分けの結論は？",
+              "choices": [
+                {
+                  "t": "権限まわりの問題が濃厚",
+                  "s": 2,
+                  "fb": "正しい。「特定のフォルダ×特定の部署だけ」なら、共通項はアクセス権。サーバー全体やネットワークの障害では、この形にはならない。"
+                },
+                {
+                  "t": "ファイルサーバーの障害",
+                  "s": 1,
+                  "fb": "サーバー障害なら他のフォルダにも影響が出るはずで、症状と合わない。"
+                },
+                {
+                  "t": "経理部のPC側の問題",
+                  "s": 0,
+                  "fb": "全員同時のPC不調は考えにくい。共通項で考える。"
+                }
+              ]
+            },
+            {
+              "phase": "変更相関・偽陽性の除外",
+              "q": "次に何を確認する？",
+              "choices": [
+                {
+                  "t": "共有フォルダの容量を確認する",
+                  "s": 1,
+                  "fb": "容量枯渇は「開けない」より「保存できない」症状に出やすい。今の症状とは少しずれる。"
+                },
+                {
+                  "t": "昨夜の変更・更改の記録を確認する",
+                  "s": 2,
+                  "fb": "正しい。「今朝から」と変更のタイミングが重なれば、変更相関が最有力の手がかり。昨夜はアクセス権グループの整理作業があった。"
+                },
+                {
+                  "t": "経理部全員に再起動を依頼する",
+                  "s": 0,
+                  "fb": "切り分けの結論（権限）と合わない対処は、時間を溶かすだけ。"
+                }
+              ]
+            },
+            {
+              "phase": "詳細解析・対処",
+              "text": "変更記録を確認した。昨夜のグループ整理で、経理部のアクセス権グループから、経理部自身が誤って除去されていた。",
+              "q": "対処は？",
+              "choices": [
+                {
+                  "t": "フォルダの権限を全社員に開放して急場をしのぐ",
+                  "s": 0,
+                  "fb": "ダメ。経理情報への過剰な権限開放は、復旧ではなく新しい事故。最小権限が原則。"
+                },
+                {
+                  "t": "変更作業の担当者を問い詰める",
+                  "s": 0,
+                  "fb": "責める文化は、次回の報告を遅らせる。再発防止は仕組みでやる（Blameless）。"
+                },
+                {
+                  "t": "グループに経理部を再追加し、アクセスできることを確認する",
+                  "s": 2,
+                  "fb": "正しい。最小の変更で元に戻し、依頼者に確認してもらって初めて復旧。"
+                }
+              ]
+            },
+            {
+              "phase": "統合報告・再発防止",
+              "q": "復旧した。締めくくりとして正しいのは？",
+              "choices": [
+                {
+                  "t": "影響・原因・対処を関係者へ報告し、権限変更時の事前確認を手順に追加する",
+                  "s": 2,
+                  "fb": "正しい締め方。報告で共有し、手順の改善で再発を防ぐ。これが標準化（G）の実践。"
+                },
+                {
+                  "t": "直ったので、報告は口頭で簡単に済ませる",
+                  "s": 1,
+                  "fb": "記録と共有がないと、同じ障害の知見が組織に残らない。"
+                }
+              ]
+            }
+          ],
+          "doneText": "経理部は午前中のうちに業務へ復帰した。手順書には「権限グループ変更時の影響部署の事前確認」が加わった。",
+          "std": {
+            "type": "手順",
+            "name": "権限グループ変更時の影響部署の事前確認"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var SC = JSON.parse(document.getElementById('scenario').textContent);
+  var SAVE_KEY = 'oncall-save-v1';
+  var save = loadSave();
+  var session = null; // {shift, done:{}, arrived:false, stdPick:null}
+
+  function loadSave(){
+    try{
+      var s = JSON.parse(localStorage.getItem(SAVE_KEY));
+      if(s && s.assets) return s;
+    }catch(e){}
+    return { cleared: [], assets: { faq: 0, proc: 0, auto: 0 }, stdNames: [] };
+  }
+  function storeSave(){
+    try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){}
+  }
+  function $(id){ return document.getElementById(id); }
+  function show(id){
+    var screens = document.querySelectorAll('.screen');
+    for(var i=0;i<screens.length;i++) screens[i].classList.remove('on');
+    $(id).classList.add('on');
+    window.scrollTo(0,0);
+  }
+  function stdTotal(){ return save.assets.faq + save.assets.proc + save.assets.auto; }
+
+  /* ---------- shift select ---------- */
+  function renderShifts(){
+    $('st-rank').textContent = SC.ranks[Math.min(save.cleared.length, SC.ranks.length-1)];
+    $('st-std').innerHTML = stdTotal() + '<small> 件</small>';
+    $('st-auto').innerHTML = '0<small>%</small>';
+    var list = $('shift-list');
+    list.innerHTML = '';
+    SC.shifts.forEach(function(sh){
+      var cleared = save.cleared.indexOf(sh.id) >= 0;
+      var b = document.createElement('button');
+      b.className = 'card';
+      b.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + sh.no + '</span>' +
+        '<span class="ttl">' + sh.title + '</span>' +
+        (cleared ? '<span class="badge done">対応済み</span>' : '<span class="badge">未対応</span>') + '</div>' +
+        '<div class="meta">案件 ' + sh.cases.length + ' 件（深掘り障害を含む）</div>';
+      b.addEventListener('click', function(){ openShift(sh); });
+      list.appendChild(b);
+    });
+    var lock = document.createElement('div');
+    lock.className = 'card locked';
+    lock.innerHTML = '<div class="row1"><span class="tid">SHIFT 2</span><span class="ttl">夜勤デビュー</span><span class="badge">近日</span></div>' +
+      '<div class="meta">次のシフトは制作中。標準化の蓄積はここへ引き継がれる。</div>';
+    list.appendChild(lock);
+  }
+
+  /* ---------- shift / queue ---------- */
+  function openShift(sh){
+    session = { shift: sh, done: {}, arrived: false, stdPick: null };
+    $('shift-crumb').textContent = 'SHIFT ' + sh.no + ' — ' + sh.title;
+    $('shift-intro').textContent = sh.intro;
+    renderQueue(false);
+    show('scr-shift');
+  }
+  function nonDiveDone(){
+    var n = 0;
+    session.shift.cases.forEach(function(c){ if(c.kind !== 'dive' && session.done[c.id]) n++; });
+    return n;
+  }
+  function diveVisible(){
+    var sh = session.shift;
+    return nonDiveDone() >= sh.diveAfter;
+  }
+  function renderQueue(justArrived){
+    var sh = session.shift;
+    var q = $('queue');
+    q.innerHTML = '';
+    var total = 0, doneN = 0;
+    sh.cases.forEach(function(c){
+      var isDive = c.kind === 'dive';
+      if(isDive && !diveVisible()) return;
+      total++;
+      var d = session.done[c.id];
+      if(d) doneN++;
+      var b = document.createElement('button');
+      b.className = 'card' + (isDive && justArrived && !d ? ' arrive' : '');
+      var badge = d ? '<span class="badge done">完了</span>'
+        : (isDive ? '<span class="badge urgent">深掘り対象</span>' : '<span class="badge">新規</span>');
+      b.innerHTML = '<div class="row1"><span class="tid">' + c.id + '</span><span class="ttl">' + c.title + '</span>' + badge + '</div>' +
+        '<div class="meta">' + c.tag + ' ／ ' + c.from + '</div>';
+      if(!d) b.addEventListener('click', function(){ openCase(c); });
+      q.appendChild(b);
+    });
+    if(diveVisible() && !session.arrived){
+      session.arrived = true;
+    }
+    var pct = total ? Math.round(doneN/total*100) : 0;
+    $('shift-prog').style.width = pct + '%';
+    $('shift-proglabel').textContent = doneN + ' / ' + total + ' 件 対応済み';
+    $('btn-report').style.display = (doneN === total && total > 0) ? 'block' : 'none';
+  }
+
+  /* ---------- case ---------- */
+  var cur = null; // {c, step, score, max, tally}
+  function openCase(c){
+    cur = { c: c, step: 0, score: 0, max: 0, tally: {2:0, 1:0, 0:0} };
+    c.steps.forEach(function(st){ cur.max += 2; });
+    $('case-crumb').textContent = c.id + ' — ' + c.tag;
+    $('case-from').textContent = c.from;
+    $('case-body').textContent = c.body;
+    $('case-done').classList.remove('show');
+    $('btn-case-back').style.display = 'none';
+    renderStep();
+    show('scr-case');
+  }
+  function renderStep(){
+    var c = cur.c, st = c.steps[cur.step];
+    var box = $('case-step');
+    var html = '';
+    if(st.phase) html += '<span class="phase">' + st.phase + '</span>';
+    if(st.text) html += '<div class="casebox"><div class="body">' + st.text + '</div></div>';
+    html += '<p class="qtext">' + st.q + '</p>';
+    box.innerHTML = html;
+    $('case-fb').classList.remove('show');
+    $('btn-case-next').style.display = 'none';
+    var ch = $('case-choices');
+    ch.innerHTML = '';
+    st.choices.forEach(function(choice){
+      var b = document.createElement('button');
+      b.className = 'btn choice';
+      b.textContent = choice.t;
+      b.addEventListener('click', function(){ pick(choice); });
+      ch.appendChild(b);
+    });
+  }
+  function pick(choice){
+    cur.score += choice.s;
+    cur.tally[choice.s]++;
+    var ch = $('case-choices');
+    var btns = ch.querySelectorAll('button');
+    for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+    var fb = $('case-fb');
+    fb.className = 'feedback show s' + choice.s;
+    $('case-fv').textContent = choice.s === 2 ? '適切' : (choice.s === 1 ? '要改善' : '不適切');
+    $('case-fbtxt').textContent = choice.fb;
+    var last = cur.step >= cur.c.steps.length - 1;
+    var nb = $('btn-case-next');
+    nb.textContent = last ? '対応を終える' : '次へ';
+    nb.style.display = 'block';
+  }
+  $('btn-case-next').addEventListener('click', function(){
+    if(cur.step >= cur.c.steps.length - 1){
+      session.done[cur.c.id] = { score: cur.score, max: cur.max, tally: cur.tally };
+      $('case-step').innerHTML = '';
+      $('case-choices').innerHTML = '';
+      $('case-fb').classList.remove('show');
+      $('btn-case-next').style.display = 'none';
+      var dn = $('case-done');
+      dn.textContent = cur.c.doneText;
+      dn.classList.add('show');
+      $('btn-case-back').style.display = 'block';
+    } else {
+      cur.step++;
+      renderStep();
+    }
+  });
+  $('btn-case-back').addEventListener('click', function(){
+    var wasDiveJustArrived = false;
+    renderQueue(wasDiveJustArrived);
+    show('scr-shift');
+    // if the dive just became visible, highlight it
+    if(diveVisible()){
+      var cards = $('queue').querySelectorAll('.card');
+      for(var i=0;i<cards.length;i++){
+        if(cards[i].querySelector('.urgent')){ cards[i].classList.add('arrive'); break; }
+      }
+    }
+  });
+
+  /* ---------- report ---------- */
+  function openReport(){
+    var sh = session.shift;
+    var rows = '';
+    var totalScore = 0, totalMax = 0, tally = {2:0, 1:0, 0:0}, handled = 0;
+    var routeOk = 0, routeN = 0;
+    sh.cases.forEach(function(c){
+      var d = session.done[c.id];
+      if(!d) return;
+      handled++;
+      totalScore += d.score; totalMax += d.max;
+      tally[2] += d.tally[2]; tally[1] += d.tally[1]; tally[0] += d.tally[0];
+      if(c.kind === 'route'){ routeN++; }
+    });
+    // route correctness: recompute from first-step picks is not stored; use score of route cases (single step, max 2)
+    sh.cases.forEach(function(c){
+      var d = session.done[c.id];
+      if(d && c.kind === 'route' && d.score === 2) routeOk++;
+    });
+    rows += '<tr><td>対応件数</td><td>' + handled + ' 件</td></tr>';
+    rows += '<tr><td>振り分けの正解</td><td>' + routeOk + ' / ' + routeN + '</td></tr>';
+    rows += '<tr><td>判断（適切／要改善／不適切）</td><td>' + tally[2] + '／' + tally[1] + '／' + tally[0] + '</td></tr>';
+    rows += '<tr><td>スコア</td><td>' + totalScore + ' / ' + totalMax + '</td></tr>';
+    $('rep-table').innerHTML = rows;
+
+    var stdBox = $('rep-std');
+    stdBox.innerHTML = '';
+    var already = save.cleared.indexOf(sh.id) >= 0;
+    var dive = null, candidates = [];
+    sh.cases.forEach(function(c){
+      if(!session.done[c.id] || !c.std) return;
+      if(c.kind === 'dive') dive = c; else candidates.push(c);
+    });
+    var html = '<h2 class="sec">標準化の登録（G: 改善）</h2>';
+    if(dive){
+      html += '<div class="repbox"><p class="note">深掘り障害の再発防止として、手順「' + dive.std.name + '」を登録' + (already ? '済み' : '') + '。</p></div>';
+    }
+    if(already){
+      html += '<div class="repbox"><p class="note">このシフトは記録済みのため、標準化の蓄積は増えません（再挑戦はスコア確認用）。</p></div>';
+    } else if(candidates.length){
+      html += '<p class="note" style="margin:0 0 10px">解決した通常案件から1件、仕組みに残すものを選ぶ。</p><div id="std-picks"></div>';
+    }
+    stdBox.innerHTML = html;
+    if(!already && candidates.length){
+      var picks = $('std-picks');
+      candidates.forEach(function(c, idx){
+        var b = document.createElement('button');
+        b.className = 'btn choice' + (idx === 0 ? ' sel' : '');
+        b.textContent = c.std.type + '「' + c.std.name + '」';
+        if(idx === 0) session.stdPick = c;
+        b.addEventListener('click', function(){
+          var all = picks.querySelectorAll('button');
+          for(var i=0;i<all.length;i++) all[i].classList.remove('sel');
+          b.classList.add('sel');
+          session.stdPick = c;
+        });
+        picks.appendChild(b);
+      });
+    }
+    $('rep-note').textContent = '次の呼称「一次当番」へは、シフトの実績と標準化の蓄積が条件になる。登録した FAQ・手順は、以後のシフトで同型案件を自動で片づける力になる。';
+    show('scr-report');
+  }
+  $('btn-rep-done').addEventListener('click', function(){
+    var sh = session.shift;
+    if(save.cleared.indexOf(sh.id) < 0){
+      sh.cases.forEach(function(c){
+        if(c.kind === 'dive' && session.done[c.id] && c.std){
+          if(c.std.type === '手順') save.assets.proc++; else save.assets.faq++;
+          if(save.stdNames.indexOf(c.std.name) < 0) save.stdNames.push(c.std.name);
+        }
+      });
+      if(session.stdPick && session.stdPick.std){
+        var st = session.stdPick.std;
+        if(st.type === '手順') save.assets.proc++; else save.assets.faq++;
+        if(save.stdNames.indexOf(st.name) < 0) save.stdNames.push(st.name);
+      }
+      save.cleared.push(sh.id);
+      storeSave();
+    }
+    renderShifts();
+    show('scr-shifts');
+  });
+
+  /* ---------- nav ---------- */
+  $('btn-start').addEventListener('click', function(){ renderShifts(); show('scr-shifts'); });
+  $('btn-howto').addEventListener('click', function(){
+    var b = $('howto-box');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  $('btn-back-title').addEventListener('click', function(){ show('scr-title'); });
+  $('btn-leave-shift').addEventListener('click', function(){ renderShifts(); show('scr-shifts'); });
+  $('btn-report').addEventListener('click', openReport);
+})();
+</script>
+</body>
+</html>
