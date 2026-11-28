@@ -107,7 +107,7 @@
         <b>4. 仕組みに残す</b> — 捌いた案件を FAQ・手順・自動化に反映すると、以後のシフトで同型案件が自動で片づくようになる。
       </div>
     </div>
-    <p class="ver">ONCALL ver. 1.0</p>
+    <p class="ver">ONCALL ver. 1.0.1</p>
   </section>
 
   <!-- SHIFT SELECT -->
@@ -2281,11 +2281,16 @@
       b.addEventListener('click', function(){ openShift(sh); });
       list.appendChild(b);
     });
-    var nextNo = SC.shifts.length + 1;
     var lock = document.createElement('div');
     lock.className = 'card locked';
-    lock.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + nextNo + '</span><span class="ttl">近日</span><span class="badge">制作中</span></div>' +
-      '<div class="meta">次のシフトは制作中。標準化の蓄積はここへ引き継がれる。</div>';
+    if(save.cleared.length >= SC.shifts.length){
+      lock.innerHTML = '<div class="row1"><span class="tid">ALL SHIFTS</span><span class="ttl">完了</span><span class="badge done">制覇</span></div>' +
+        '<div class="meta">全シフト完了。おつかれさまでした——積み上げた標準は、あなたの当番の置き土産です。</div>';
+    } else {
+      var nextNo = SC.shifts.length + 1;
+      lock.innerHTML = '<div class="row1"><span class="tid">SHIFT ' + nextNo + '</span><span class="ttl">近日</span><span class="badge">制作中</span></div>' +
+        '<div class="meta">次のシフトは制作中。標準化の蓄積はここへ引き継がれる。</div>';
+    }
     list.appendChild(lock);
   }
 
